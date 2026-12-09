@@ -1,0 +1,2 @@
+# Local vagrant state: VM disk images, box cache, and auto-generated SSH keys — never commit these
+vm/.vagrant/
