@@ -1,0 +1,15 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: triage-agent
+  group_by: ['alertname']
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+
+receivers:
+  - name: triage-agent
+    webhook_configs:
+      - url: http://triage-agent:8000/webhook/alertmanager
+        send_resolved: false
