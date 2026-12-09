@@ -1,20 +1,30 @@
 pipeline {
-    agent any                                      // run on the Jenkins controller itself (no separate agents set up)
+    agent any
 
     stages {
         stage('Checkout') {
             steps {
-                checkout scm                        // pulls the exact commit that triggered this build
+                checkout scm
+            }
+        }
+
+        stage('Checkout log-triage-agent source') {
+            steps {
+                sh 'rm -rf log-triage-agent'
+                // shallow clone: CI only needs the latest code, not full history
+                sh 'git clone --depth 1 https://github.com/kibernomnom/log-triage-agent.git'
             }
         }
 
         stage('Deploy to VM via Ansible') {
             steps {
-                dir('ansible') {                    // run from inside the ansible/ folder, same as manual runs
+                dir('ansible') {
                     sh '''
-                        ansible-playbook playbook.yml -e ansible_ssh_private_key_file=/jenkins-keys/vagrant_key
+                        ansible-playbook playbook.yml \
+                          -e ansible_ssh_private_key_file=/jenkins-keys/vagrant_key \
+                          -e triage_agent_src=${WORKSPACE}/log-triage-agent/
                     '''
-                    // overrides the inventory's default key path with the one mounted into this container
+                    // WORKSPACE is a Jenkins built-in env var pointing at this job's checkout root
                 }
             }
         }
@@ -22,7 +32,6 @@ pipeline {
         stage('Verify deployment') {
             steps {
                 sh 'curl -sf http://192.168.121.50:8000/health'
-                // -f makes curl exit non-zero on HTTP errors, so a broken deploy fails the build, not just this stage
             }
         }
     }
