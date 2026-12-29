@@ -18,7 +18,7 @@ pipeline {
 
         stage('Deploy to VM via Ansible') {
             steps {
-                dir('ansible') {
+                dir('ansible-jenkins-cicd/ansible') {
                     sh '''
                         ansible-playbook playbook.yml \
                           -e ansible_ssh_private_key_file=/jenkins-keys/vagrant_key \
