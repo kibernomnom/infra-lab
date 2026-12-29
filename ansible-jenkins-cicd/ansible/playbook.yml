@@ -56,7 +56,7 @@
         rsync -az --delete
         --exclude='.git' --exclude='venv' --exclude='__pycache__' --exclude='triage.db'
         -e "ssh -i {{ ansible_ssh_private_key_file }} -o StrictHostKeyChecking=no"
-        {{ triage_agent_src | default('../../log-triage-agent/') }}
+        {{ triage_agent_src | default('../../../log-triage-agent/') }}
         {{ ansible_user }}@{{ ansible_host }}:{{ app_dir }}/
       delegate_to: localhost                     # rsync runs from the control node, not the target
       become: false                              # local rsync, no root needed here
